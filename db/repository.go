@@ -17,14 +17,15 @@ func NewSessionRepo(db *sqlx.DB) *SessionRepo {
 }
 
 // CreateSession inserts a new session record into the database.
-func (r *SessionRepo) CreateSession(startedAt time.Time, duration time.Duration, sessionType SessionType) error {
+func (r *SessionRepo) CreateSession(startedAt time.Time, duration time.Duration, sessionType SessionType, title string) error {
 	startedAtStr := startedAt.Format(time.RFC3339)
 
 	if _, err := r.db.Exec(
-		"insert into sessions (started_at, duration, type) values (?, ?, ?);",
+		"insert into sessions (started_at, duration, type, title) values (?, ?, ?, ?);",
 		startedAtStr,
 		duration,
 		sessionType,
+		title,
 	); err != nil {
 		return err
 	}
@@ -89,6 +90,58 @@ func (r *SessionRepo) GetStreakStats() (StreakStats, error) {
 	return calculateStreak(dates), nil
 }
 
+// GetWeeklyPomodoroCounts retrieves the count of completed work sessions per day for the past 7 days.
+func (r *SessionRepo) GetWeeklyPomodoroCounts() ([]DailyCount, error) {
+	today := time.Now()
+	firstDay := today.AddDate(0, 0, -6)
+	fromStr := firstDay.Format(DateFormat)
+	toStr := today.Format(DateFormat)
+
+	var counts []DailyCount
+
+	if err := r.db.Select(
+		&counts,
+		`
+		SELECT
+			date(started_at) AS day,
+			COUNT(*) AS count
+		FROM sessions
+		WHERE type = 'work'
+		AND date(started_at) BETWEEN ? AND ?
+		GROUP BY day
+		ORDER BY day;
+		`,
+		fromStr, toStr,
+	); err != nil {
+		return nil, err
+	}
+
+	return r.normalizeCounts(firstDay, today, counts), nil
+}
+
+// GetTaskStats retrieves work session counts and total duration grouped by task title.
+func (r *SessionRepo) GetTaskStats() ([]TaskStat, error) {
+	var stats []TaskStat
+
+	if err := r.db.Select(
+		&stats,
+		`
+		SELECT
+			CASE WHEN title = '' THEN '(untitled)' ELSE title END AS title,
+			COUNT(*) AS count,
+			SUM(duration) AS duration
+		FROM sessions
+		WHERE type = 'work'
+		GROUP BY title
+		ORDER BY count DESC;
+		`,
+	); err != nil {
+		return nil, err
+	}
+
+	return stats, nil
+}
+
 // retrieves daily work duration statistics between the specified dates.
 // from and to are inclusive.
 // The results are normalized to include all days in the range.
@@ -136,6 +189,25 @@ func (r *SessionRepo) normalizeStats(from, to time.Time, stats []DailyStat) []Da
 		})
 
 		current = current.AddDate(0, 0, 1) // next day
+	}
+
+	return normalized
+}
+
+// ensures that there is a DailyCount entry for each day
+func (r *SessionRepo) normalizeCounts(from, to time.Time, counts []DailyCount) []DailyCount {
+	m := make(map[string]int)
+
+	for _, c := range counts {
+		m[c.Date] = c.Count
+	}
+
+	var normalized []DailyCount
+	current := from
+	for !current.After(to) {
+		day := current.Format(DateFormat)
+		normalized = append(normalized, DailyCount{Date: day, Count: m[day]})
+		current = current.AddDate(0, 0, 1)
 	}
 
 	return normalized

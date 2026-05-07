@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS sessions(
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	type TEXT NOT NULL,
 	duration INTEGER NOT NULL,
-	started_at TEXT NOT NULL
+	started_at TEXT NOT NULL,
+	title TEXT NOT NULL DEFAULT ''
 );
 `
 
@@ -20,6 +21,18 @@ type Session struct {
 	Type      string        `db:"type"`
 	Duration  time.Duration `db:"duration"`
 	StartedAt time.Time     `db:"started_at"`
+	Title     string        `db:"title"`
+}
+
+type DailyCount struct {
+	Date  string `db:"day"`
+	Count int    `db:"count"`
+}
+
+type TaskStat struct {
+	Title    string        `db:"title"`
+	Count    int           `db:"count"`
+	Duration time.Duration `db:"duration"`
 }
 
 type AllTimeStats struct {

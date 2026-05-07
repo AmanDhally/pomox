@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/Bahaaio/pomo/config"
 	"github.com/jmoiron/sqlx"
@@ -55,6 +56,11 @@ func Connect() (*sqlx.DB, error) {
 		return nil, err
 	}
 
+	if err = migrateAddTitle(db); err != nil {
+		log.Println("failed to run title migration:", err)
+		return nil, err
+	}
+
 	return db, nil
 }
 
@@ -64,6 +70,19 @@ func createSchema(db *sqlx.DB) error {
 	}
 	log.Println("created the schema")
 
+	return nil
+}
+
+// migrateAddTitle adds the title column to existing databases that predate the feature.
+func migrateAddTitle(db *sqlx.DB) error {
+	_, err := db.Exec("ALTER TABLE sessions ADD COLUMN title TEXT NOT NULL DEFAULT '';")
+	if err != nil {
+		if strings.Contains(err.Error(), "duplicate column name") {
+			return nil // already migrated
+		}
+		return err
+	}
+	log.Println("migrated: added title column")
 	return nil
 }
 

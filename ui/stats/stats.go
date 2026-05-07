@@ -26,6 +26,7 @@ type Model struct {
 	// components
 	durationRatio components.DurationRatio
 	barChart      components.BarChart
+	countBarChart components.CountBarChart
 	heatMap       components.HeatMap
 	streak        components.Streak
 
@@ -35,6 +36,7 @@ type Model struct {
 	// stats
 	allTimeStats db.AllTimeStats
 	weeklyStats  []db.DailyStat
+	weeklyCount  []db.DailyCount
 	monthlyStats []db.DailyStat
 	streakStats  db.StreakStats
 
@@ -48,6 +50,7 @@ func New() Model {
 	return Model{
 		durationRatio: components.NewDurationRatio(durationRatioWidth),
 		barChart:      components.NewBarChart(barChartHeight),
+		countBarChart: components.NewCountBarChart(barChartHeight),
 		heatMap:       components.NewHeatMap(),
 		streak:        components.NewStreak(),
 		help:          help.New(),
@@ -57,6 +60,7 @@ func New() Model {
 type statsMsg struct {
 	allTimeStats db.AllTimeStats
 	weeklyStats  []db.DailyStat
+	weeklyCount  []db.DailyCount
 	monthlyStats []db.DailyStat
 	streakStats  db.StreakStats
 }
@@ -85,6 +89,11 @@ func fetchStats() tea.Msg {
 		return errMsg{err: errors.New("failed to fetch weekly stats")}
 	}
 
+	weeklyCount, err := repo.GetWeeklyPomodoroCounts()
+	if err != nil {
+		return errMsg{err: errors.New("failed to fetch weekly pomodoro counts")}
+	}
+
 	monthlyStats, err := repo.GetLastMonthsStats(components.NumberOfMonths)
 	if err != nil {
 		return errMsg{err: errors.New("failed to fetch heatmap stats")}
@@ -98,6 +107,7 @@ func fetchStats() tea.Msg {
 	return statsMsg{
 		allTimeStats: stats,
 		weeklyStats:  weeklyStats,
+		weeklyCount:  weeklyCount,
 		monthlyStats: monthlyStats,
 		streakStats:  streakStats,
 	}
@@ -126,9 +136,16 @@ func (m Model) View() string {
 	streak := m.streak.View(m.streakStats)
 
 	chart := m.barChart.View(m.weeklyStats)
+	countChart := m.countBarChart.View(m.weeklyCount)
 	hMap := m.heatMap.View(m.monthlyStats)
 
-	charts := lipgloss.JoinHorizontal(lipgloss.Bottom, chart, "   ", hMap)
+	labelStyle := lipgloss.NewStyle().Faint(true)
+	durationChartWithLabel := lipgloss.JoinVertical(lipgloss.Left,
+		labelStyle.Render("Work duration (last 7 days)"), chart)
+	countChartWithLabel := lipgloss.JoinVertical(lipgloss.Left,
+		labelStyle.Render("Pomodoros completed (last 7 days)"), countChart)
+
+	charts := lipgloss.JoinHorizontal(lipgloss.Bottom, durationChartWithLabel, "   ", hMap)
 
 	return lipgloss.Place(
 		m.width, m.height,
@@ -142,6 +159,8 @@ func (m Model) View() string {
 			streak,
 			"\n",
 			charts,
+			"\n",
+			countChartWithLabel,
 			"",
 			m.help.View(Keys),
 		),
@@ -153,6 +172,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case statsMsg:
 		m.allTimeStats = msg.allTimeStats
 		m.weeklyStats = msg.weeklyStats
+		m.weeklyCount = msg.weeklyCount
 		m.monthlyStats = msg.monthlyStats
 		m.streakStats = msg.streakStats
 		return m, nil
