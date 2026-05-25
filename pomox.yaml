@@ -1,13 +1,22 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/AmanDhally/pomox/main/config/schema.json
-# pomo config file
-# https://github.com/Bahaaio/pomo
+# pomox config file — https://github.com/AmanDhally/pomox
 
+# Action to take when a session ends.
+# Options: "ask" | "start" | "quit"
 onSessionEnd: ask
 
 asciiArt:
   enabled: true
+  # Available fonts: "mono12" | "rebel" | "ansi" | "ansiShadow"
   font: mono12
+  # Timer color — hex color or "none"
   color: "#5A56E0"
+
+# Built-in session completion chime.
+# Use --quiet on the command line to suppress for a single run.
+sound:
+  enabled: true
+  file: ""  # empty = system default (Glass.aiff on macOS, complete.oga on Linux)
 
 work:
   duration: 25m
@@ -18,8 +27,9 @@ work:
     title: work finished 🎉
     message: time to take a break
     # icon: ~/path/to/icon.png
-  then:
-      [["mpv", "~/Downloads/bells.mp3"]]
+  # Commands to run after the session ends (run in parallel, 5s timeout)
+  # then:
+  #   - ["afplay", "~/sounds/chime.mp3"]
 
 break:
   duration: 5m
@@ -29,11 +39,12 @@ break:
     urgent: false
     title: break over 😴
     message: back to work!
-    # icon: C:\Users\path\to\your\icon.png
-  then:
-       [["mpv", "~/Downloads/bells.mp3"]]
+    # icon: ~/path/to/icon.png
+  # then:
+  #   - ["afplay", "~/sounds/chime.mp3"]
 
 longBreak:
   enabled: true
+  # Trigger long break after this many work sessions
   after: 4
   duration: 20m

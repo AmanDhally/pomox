@@ -1,6 +1,6 @@
-# Contributing to pomo
+# Contributing to pomox
 
-Thank you for your interest in contributing to pomo!
+Thank you for your interest in contributing to pomox!
 
 ## Getting Started
 
@@ -9,14 +9,14 @@ Thank you for your interest in contributing to pomo!
 2. **Clone your fork:**
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/pomo.git
-   cd pomo
+   git clone https://github.com/YOUR_USERNAME/pomox.git
+   cd pomox
    ```
 
 3. **Add the upstream remote:**
 
    ```bash
-   git remote add upstream https://github.com/Bahaaio/pomo.git
+   git remote add upstream https://github.com/AmanDhally/pomox.git
    ```
 
 4. **Install dependencies:**
@@ -28,30 +28,38 @@ Thank you for your interest in contributing to pomo!
 5. **Build the project:**
 
    ```bash
-   go build .
+   go build -o pomox .
    ```
 
 6. **Run the application:**
 
    ```bash
-   ./pomo
+   ./pomox
    ```
 
-### Project Structure
+## Project Structure
 
 ```
-pomo/
-├── .github/         # GitHub Actions workflows
-├── actions/         # Post-action command execution
-├── cmd/             # CLI commands (Cobra framework)
-├── config/          # Configuration loading (Viper)
-├── db/              # Database layer (SQLite sessions)
-├── ui/              # Terminal UI components (Bubble Tea)
-│   ├── ascii/       # ASCII art font rendering
-│   ├── colors/      # Color definitions and utilities
-│   ├── confirm/     # Confirmation dialog component
-│   └── summary/     # Session summary component
-└── pomo.go          # Main entry point
+pomox/
+├── .github/
+│   ├── assets/          # Screenshots and demo assets
+│   └── workflows/       # GitHub Actions (build.yml, release.yml)
+├── actions/             # Post-action runner (notifications, sound, commands)
+├── cmd/                 # CLI commands (Cobra)
+│   ├── root.go          # Root command (pomox work session)
+│   ├── break.go         # Break sub-command
+│   ├── stats.go         # Stats sub-command
+│   └── runner.go        # Shared task runner
+├── config/              # Config loading (Viper), defaults, schema
+├── db/                  # SQLite session storage (sqlx)
+├── ui/                  # Bubble Tea TUI
+│   ├── ascii/           # ASCII art font rendering
+│   ├── colors/          # Color palette
+│   ├── confirm/         # End-of-session confirmation dialog
+│   ├── stats/           # Statistics TUI
+│   │   └── components/  # Bar chart, stacked chart, heatmap, streak, ratio
+│   └── summary/         # Session summary (printed on exit)
+└── pomox.go             # main()
 ```
 
 ## Development Workflow
@@ -71,7 +79,7 @@ git switch -c feature/your-feature-name
 
 ```bash
 # Build the project
-go build .
+go build -o pomox .
 
 # Run directly
 go run .
@@ -82,57 +90,26 @@ DEBUG=1 go run .
 
 ### Quality Checks
 
-Before committing, ensure your code passes all checks:
+Before committing, run all checks:
 
 ```bash
-# Format code
-go fmt ./...
-
-# Vet for common issues
-go vet ./...
-
-# Run tests
-go test ./...
-
-# Tidy dependencies
-go mod tidy
+go fmt ./...    # format
+go vet ./...    # static analysis
+go test ./...   # tests
+go mod tidy     # tidy dependencies
 ```
 
 ## Code Style
 
-### Go Conventions
-
 - Follow standard Go conventions and [Effective Go](https://go.dev/doc/effective_go)
-- Use `gofmt` for formatting (run `go fmt ./...`)
+- Use `gofmt` for formatting (`go fmt ./...`)
 - Run `go vet ./...` to catch common mistakes
-
-### Error Handling
-
 - Always check and handle errors explicitly
-- Use descriptive error messages
-- Log errors appropriately (use `log.Printf` for debugging)
+- No comments unless the **why** is non-obvious
 
 ## Testing
 
-### Writing Tests
-
-- Place tests in `*_test.go` files alongside the code they test
-- Use table-driven tests when testing multiple scenarios
-- Use descriptive test names that explain what is being tested
-
-### Running Tests
-
-```bash
-# Run all tests
-go test ./...
-
-# Run tests for a specific package
-go test ./config
-```
-
-### Test Setup
-
-Use `TestMain` to disable logging during tests:
+Place tests in `*_test.go` files alongside the code they test. Use table-driven tests and `TestMain` to suppress logging:
 
 ```go
 func TestMain(m *testing.M) {
@@ -141,71 +118,54 @@ func TestMain(m *testing.M) {
 }
 ```
 
+```bash
+go test ./...          # all packages
+go test ./config/...   # specific package
+```
+
 ## Commit Messages
 
-Use [Conventional Commits](https://www.conventionalcommits.org/) for clear, structured commit messages.
-
-### Format
+Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
 <type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
 ```
 
-### Types
-
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style changes (formatting, missing semicolons, etc.)
-- `refactor`: Code refactoring without changing functionality
-- `test`: Adding or updating tests
-- `chore`: Maintenance tasks (dependencies, build config, etc.)
-- `ci`: CI/CD changes
+| Type | When to use |
+|------|-------------|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation only |
+| `refactor` | Code change, no behaviour change |
+| `test` | Adding or updating tests |
+| `chore` | Dependencies, build config |
+| `ci` | CI/CD changes |
 
 ## Pull Requests
 
-### Before Submitting
-
-1. **Run quality checks:** `go fmt ./...` and `go vet ./...`
-2. **Update documentation** if you changed functionality
-3. **Rebase on latest main:**
+1. Run all quality checks
+2. Update documentation if behaviour changed
+3. Rebase on latest main:
 
    ```bash
    git fetch upstream
    git rebase upstream/main
    ```
 
-### Creating a Pull Request
-
-1. **Push your branch:**
-
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-2. **Create a PR** on GitHub from your fork to `Bahaaio/pomo:main`
-
-3. **Fill out the PR description** with:
-   - What changes you made
-   - Why you made them
-   - How to test them
-   - Screenshots (if UI changes)
+4. Push and open a PR against `AmanDhally/pomox:main`
+5. Fill in what changed, why, and how to test it
 
 ## Release Process
 
-Releases are automated using GoReleaser when a version tag is pushed.
+Releases are automated via GoReleaser when a version tag is pushed:
 
-### Version Tags
+```bash
+git tag v1.2.3
+git push origin v1.2.3
+```
 
-- Follow semantic versioning: `v<major>.<minor>.<patch>`
-- Current version: `v0.9.0`
+The `release.yml` workflow runs GoReleaser and publishes binaries to the GitHub releases page.
 
 ## License
 
-By contributing to pomo, you agree that your contributions will be licensed under the MIT License.
-
-Thank you for contributing to pomo!
+By contributing to pomox, you agree your contributions will be licensed under the MIT License.
