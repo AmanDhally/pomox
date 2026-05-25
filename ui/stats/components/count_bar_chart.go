@@ -4,9 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Bahaaio/pomo/db"
+	"github.com/AmanDhally/pomox/db"
+	"github.com/AmanDhally/pomox/ui/colors"
 	"github.com/charmbracelet/lipgloss"
 )
+
+var countLabelStyle = lipgloss.NewStyle().Foreground(colors.Cream).Bold(true)
 
 type CountBarChart struct {
 	chartLayout
@@ -73,10 +76,32 @@ func (b *CountBarChart) buildCountBars(stats []db.DailyCount, maxCount int) stri
 		if barHeight == 0 {
 			barHeight = 1
 		}
-		bars = append(bars, renderBar(barHeight), spacer)
+		bars = append(bars, renderCountBar(barHeight, stat.Count), spacer)
 	}
 
 	return lipgloss.JoinHorizontal(lipgloss.Bottom, bars...)
+}
+
+func renderCountBar(height, count int) string {
+	if height == 0 {
+		return strings.Repeat(paddingChar, barThickness)
+	}
+
+	label := fmt.Sprintf("%-*d", barThickness, count)
+	bar := strings.Repeat(barChar, barThickness)
+
+	if height == 1 {
+		return countLabelStyle.Render(label)
+	}
+
+	var sb strings.Builder
+	sb.WriteString(countLabelStyle.Render(label))
+	for i := 1; i < height; i++ {
+		sb.WriteString("\n")
+		sb.WriteString(barStyle.Render(bar))
+	}
+
+	return sb.String()
 }
 
 func (b *CountBarChart) buildYAxis(maxCount, scale int) string {

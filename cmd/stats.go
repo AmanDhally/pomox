@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Bahaaio/pomo/db"
-	"github.com/Bahaaio/pomo/ui/stats"
+	"github.com/AmanDhally/pomox/db"
+	"github.com/AmanDhally/pomox/ui/stats"
 	"github.com/charmbracelet/lipgloss"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"

@@ -53,6 +53,11 @@ const (
 	ErrorMessageFg   = Red
 )
 
+// TaskPalette provides distinct colors for stacked bar chart segments.
+var TaskPalette = []lipgloss.Color{
+	Purple, Blue, Pink, Green, Cream, PurpleDark, Red, PurpleLight,
+}
+
 var validColorRegex *regexp.Regexp = nil
 
 func init() {

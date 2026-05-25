@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/Bahaaio/pomo/cmd"
+	"github.com/AmanDhally/pomox/cmd"
 )
 
 func main() {

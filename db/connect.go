@@ -3,13 +3,14 @@ package db
 
 import (
 	"errors"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 
-	"github.com/Bahaaio/pomo/config"
+	"github.com/AmanDhally/pomox/config"
 	"github.com/jmoiron/sqlx"
 	_ "modernc.org/sqlite"
 )
@@ -31,6 +32,9 @@ func Connect() (*sqlx.DB, error) {
 		log.Println("failed to create db directory:", err)
 		return nil, err
 	}
+
+	// migrate session history from legacy pomo path if pomox DB doesn't exist yet
+	migrateFromLegacyDB(dbDir)
 
 	dbPath := filepath.Join(dbDir, DBFile)
 
@@ -84,6 +88,60 @@ func migrateAddTitle(db *sqlx.DB) error {
 	}
 	log.Println("migrated: added title column")
 	return nil
+}
+
+// migrateFromLegacyDB copies pomo.db to pomox.db on first run after rename.
+func migrateFromLegacyDB(newDir string) {
+	newPath := filepath.Join(newDir, DBFile)
+	if _, err := os.Stat(newPath); err == nil {
+		return // new DB already exists
+	}
+
+	// locate old pomo.db
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return
+	}
+
+	var oldDir string
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
+		oldDir = filepath.Join(homeDir, ".local", "state", "pomo")
+	} else {
+		cfgDir, err2 := os.UserConfigDir()
+		if err2 != nil {
+			return
+		}
+		oldDir = filepath.Join(cfgDir, "pomo")
+	}
+
+	oldPath := filepath.Join(oldDir, "pomo.db")
+	if _, err := os.Stat(oldPath); err != nil {
+		return // no legacy DB to migrate
+	}
+
+	if err := copyFile(oldPath, newPath); err != nil {
+		log.Println("warning: could not migrate legacy DB:", err)
+		return
+	}
+
+	log.Println("migrated session history from", oldPath, "to", newPath)
+}
+
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+
+	out, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+
+	_, err = io.Copy(out, in)
+	return err
 }
 
 // returns the path to the db directory

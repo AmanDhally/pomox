@@ -3,7 +3,7 @@ package db
 import (
 	"time"
 
-	"github.com/Bahaaio/pomo/config"
+	"github.com/AmanDhally/pomox/config"
 )
 
 var schema = `
@@ -26,6 +26,12 @@ type Session struct {
 
 type DailyCount struct {
 	Date  string `db:"day"`
+	Count int    `db:"count"`
+}
+
+type DailyTitleCount struct {
+	Date  string `db:"day"`
+	Title string `db:"title"`
 	Count int    `db:"count"`
 }
 

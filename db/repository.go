@@ -56,8 +56,13 @@ func (r *SessionRepo) GetAllTimeStats() (AllTimeStats, error) {
 
 // GetWeeklyStats retrieves daily work duration statistics for the past 7 days.
 func (r *SessionRepo) GetWeeklyStats() ([]DailyStat, error) {
+	return r.GetDailyStats(7)
+}
+
+// GetDailyStats retrieves daily work duration statistics for the past `days` days.
+func (r *SessionRepo) GetDailyStats(days int) ([]DailyStat, error) {
 	today := time.Now()
-	firstDay := today.AddDate(0, 0, -6)
+	firstDay := today.AddDate(0, 0, -(days - 1))
 
 	return r.getDailyStats(firstDay, today)
 }
@@ -92,8 +97,13 @@ func (r *SessionRepo) GetStreakStats() (StreakStats, error) {
 
 // GetWeeklyPomodoroCounts retrieves the count of completed work sessions per day for the past 7 days.
 func (r *SessionRepo) GetWeeklyPomodoroCounts() ([]DailyCount, error) {
+	return r.GetPomodoroCounts(7)
+}
+
+// GetPomodoroCounts retrieves daily pomo counts for the last `days` days.
+func (r *SessionRepo) GetPomodoroCounts(days int) ([]DailyCount, error) {
 	today := time.Now()
-	firstDay := today.AddDate(0, 0, -6)
+	firstDay := today.AddDate(0, 0, -(days - 1))
 	fromStr := firstDay.Format(DateFormat)
 	toStr := today.Format(DateFormat)
 
@@ -117,6 +127,36 @@ func (r *SessionRepo) GetWeeklyPomodoroCounts() ([]DailyCount, error) {
 	}
 
 	return r.normalizeCounts(firstDay, today, counts), nil
+}
+
+// GetPomodoroCountsByTitle retrieves daily pomo counts per title for the last `days` days.
+func (r *SessionRepo) GetPomodoroCountsByTitle(days int) ([]DailyTitleCount, error) {
+	today := time.Now()
+	firstDay := today.AddDate(0, 0, -(days - 1))
+	fromStr := firstDay.Format(DateFormat)
+	toStr := today.Format(DateFormat)
+
+	var counts []DailyTitleCount
+
+	if err := r.db.Select(
+		&counts,
+		`
+		SELECT
+			date(started_at) AS day,
+			CASE WHEN title = '' THEN '(untitled)' ELSE title END AS title,
+			COUNT(*) AS count
+		FROM sessions
+		WHERE type = 'work'
+		AND date(started_at) BETWEEN ? AND ?
+		GROUP BY day, title
+		ORDER BY day, count DESC;
+		`,
+		fromStr, toStr,
+	); err != nil {
+		return nil, err
+	}
+
+	return counts, nil
 }
 
 // GetTaskStats retrieves work session counts and total duration grouped by task title.

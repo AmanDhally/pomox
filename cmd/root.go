@@ -7,7 +7,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/Bahaaio/pomo/config"
+	"github.com/AmanDhally/pomox/config"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/gen2brain/beeep"
 	"github.com/spf13/cobra"
@@ -16,18 +16,18 @@ import (
 var version = "1.2.1"
 
 var rootCmd = &cobra.Command{
-	Use:     "pomo [work duration] [break duration]",
+	Use:     "pomox [work duration] [break duration]",
 	Short:   "start a pomodoro work session",
 	Version: version,
-	Long: `pomo is a simple terminal-based Pomodoro timer
+	Long: `pomox is a simple terminal-based Pomodoro timer
 
 Start a work session with the default duration from your config file,
 or specify a custom duration. The timer shows a progress bar and sends
 desktop notifications when complete.`,
-	Example: `  pomo                   # Start work session
-  pomo 1h15m             # Start 1 hour 15 minute session
-  pomo 45m 15m           # Start 45 minute work session with 15 minute break
-  pomo -t "write report" # work session with custom title (or --title)`,
+	Example: `  pomox                   # Start work session
+  pomox 1h15m             # Start 1 hour 15 minute session
+  pomox 45m 15m           # Start 45 minute work session with 15 minute break
+  pomox -t "write report" # work session with custom title (or --title)`,
 
 	Args: cobra.MaximumNArgs(2),
 	Run: func(cmd *cobra.Command, args []string) {
@@ -47,6 +47,19 @@ func init() {
 		"",
 		"work session title",
 	)
+
+	rootCmd.PersistentFlags().Bool(
+		"quiet",
+		false,
+		"suppress sound playback",
+	)
+
+	rootCmd.PersistentPreRun = func(cmd *cobra.Command, args []string) {
+		quiet, _ := cmd.Flags().GetBool("quiet")
+		if quiet {
+			config.C.Sound.Enabled = false
+		}
+	}
 
 	initLogging()
 	initConfig()

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Bahaaio/pomo/config"
+	"github.com/AmanDhally/pomox/config"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
 )

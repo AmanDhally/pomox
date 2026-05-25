@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Bahaaio/pomo/config"
-	"github.com/Bahaaio/pomo/ui/colors"
+	"github.com/AmanDhally/pomox/config"
+	"github.com/AmanDhally/pomox/ui/colors"
 	"github.com/charmbracelet/lipgloss"
 )
 

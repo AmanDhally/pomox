@@ -3,7 +3,7 @@ package components
 import (
 	"fmt"
 
-	"github.com/Bahaaio/pomo/db"
+	"github.com/AmanDhally/pomox/db"
 )
 
 type Streak struct{}

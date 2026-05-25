@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Bahaaio/pomo/ui/ascii"
-	"github.com/Bahaaio/pomo/ui/colors"
+	"github.com/AmanDhally/pomox/ui/ascii"
+	"github.com/AmanDhally/pomox/ui/colors"
 	"github.com/spf13/viper"
 )
 
 const (
-	AppName    = "pomo"
-	ConfigFile = "pomo.yaml"
+	AppName    = "pomox"
+	ConfigFile = "pomox.yaml"
 )
 
 type Notification struct {
@@ -44,6 +44,11 @@ type LongBreak struct {
 	Duration time.Duration
 }
 
+type Sound struct {
+	Enabled bool
+	File    string // empty = use platform default system sound
+}
+
 type ASCIIArt struct {
 	Enabled bool
 	Font    string
@@ -56,6 +61,7 @@ type Config struct {
 	Work         Task
 	Break        Task
 	LongBreak    LongBreak
+	Sound        Sound
 }
 
 var (
@@ -65,6 +71,10 @@ var (
 
 	DefaultConfig = map[string]any{
 		"onSessionEnd": "ask",
+		"sound": map[string]any{
+			"enabled": true,
+			"file":    "",
+		},
 		"asciiArt": map[string]any{
 			"enabled": true,
 			"font":    ascii.DefaultFont,
@@ -157,22 +167,51 @@ func setDefaults() {
 func getConfigFile() (string, error) {
 	var err error
 
-	// check current directory
-	if _, err = os.Stat(ConfigFile); err == nil {
-		return ConfigFile, nil
+	// check current directory (pomox.yaml then legacy pomo.yaml)
+	for _, name := range []string{ConfigFile, "pomo.yaml"} {
+		if _, err = os.Stat(name); err == nil {
+			return name, nil
+		}
 	}
 
-	// check config directory
+	// check config directory (pomox dir then legacy pomo dir)
 	var configDir string
 	if configDir, err = getConfigDir(); err == nil {
-		configPath := filepath.Join(configDir, ConfigFile)
-
-		if _, err := os.Stat(configPath); err == nil {
+		if configPath := filepath.Join(configDir, ConfigFile); fileExists(configPath) {
 			return configPath, nil
 		}
 	}
 
+	// fall back to legacy ~/.config/pomo/pomo.yaml
+	if legacyDir, err2 := getLegacyConfigDir(); err2 == nil {
+		if legacyPath := filepath.Join(legacyDir, "pomo.yaml"); fileExists(legacyPath) {
+			log.Println("using legacy config path:", legacyPath)
+			return legacyPath, nil
+		}
+	}
+
 	return "", fmt.Errorf("config file not found: %w", err)
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+// returns the legacy pomo config directory (for migration compatibility)
+func getLegacyConfigDir() (string, error) {
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
+		home := os.Getenv("HOME")
+		if home == "" {
+			return "", errors.New("$HOME is not defined")
+		}
+		return filepath.Join(home, ".config", "pomo"), nil
+	}
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "pomo"), nil
 }
 
 // returns the config directory for the app

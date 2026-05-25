@@ -1,137 +1,93 @@
-# pomo — Terminal Pomodoro Timer
-
-![Demo](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/pomo.gif)
-
-[![Latest Release](https://img.shields.io/github/release/Bahaaio/pomo.svg)](https://github.com/Bahaaio/pomo/releases/latest)
-![Build Status](https://github.com/Bahaaio/pomo/actions/workflows/build.yml/badge.svg)
+# pomox — Terminal Pomodoro Timer
 
 A simple, customizable Pomodoro timer for your terminal, built with [Bubble Tea](https://github.com/charmbracelet/bubbletea).
 
 ## Features
 
-- 🍅 Work and break timer sessions
-- 🔄 Pomodoro cycles with long break
-- 🔗 Task chaining with user confirmation prompts
-- 📊 Real-time progress bar visualization
-- ⌨️ Keyboard shortcuts to adjust time mid-session
-- ⏸️ Pause and resume sessions
-- ⏭️ Skip to next session
-- 🔔 Cross-platform desktop notifications
-- 🎨 Clean, minimal terminal UI with ASCII art timer fonts
-- 🛠️ Custom commands when timers complete
+- Work and break timer sessions
+- Pomodoro cycles with long break support
+- Task chaining with user confirmation prompts
+- Real-time progress bar visualization
+- Keyboard shortcuts to adjust time mid-session
+- Pause and resume sessions
+- Skip to next session
+- Cross-platform desktop notifications
+- Chime sound on session completion (with `--quiet` to suppress)
+- Clean, minimal terminal UI with ASCII art timer fonts
+- Custom commands when timers complete
 
 ### Statistics
 
-Track your productivity with `pomo stats`:
+Track your productivity with `pomox stats`:
 
 - **Duration ratio** — total work vs break time
-- **Weekly bar chart** — daily work hours for the past 7 days
+- **Streak tracker** — current and best consecutive work-day streaks
+- **Stacked bar chart** — daily pomodoros broken down by task title, switchable between 7-day / 30-day / 1-year views
+- **Bar chart** — daily work hours for the past 7 days
 - **4-month heatmap** — GitHub-style activity visualization
 
 > Heatmap icons require a [Nerd Font](https://www.nerdfonts.com/)
-
-![Stats](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/stats.png)
-
-### Desktop Notifications
-
-pomo sends native desktop notifications when sessions complete
-
-<details>
-<summary>🔔 View notification examples</summary>
-
-**Linux (GNOME)**
-
-![Linux Notification](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/notification_linux.png)
-
-**Windows**
-
-![Windows Notification](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/notification_windows.jpg)
-
-_Note: Actual notification appearance varies by operating system and desktop environment_
-
-</details>
-
-## Timer Fonts
-
-<!-- prettier-ignore -->
-|              **mono12**              |                  **rebel**                   |
-| :----------------------------------: | :------------------------------------------: |
-| ![mono12](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/mono12.png) |      ![rebel](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/rebel.png)      |
-|               **ansi**               |                **ansiShadow**                |
-|   ![ansi](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/ansi.png)   | ![ansiShadow](https://raw.githubusercontent.com/Bahaaio/pomo/main/.github/assets/ansiShadow.png) |
 
 ## Usage
 
 Work sessions:
 
 ```bash
-pomo                    # work session
-pomo 30m                # 30m work session
-pomo 45m 15m            # 45m work with 15m break
-pomo -t "write report"  # work session with custom title (or --title)
+pomox                    # work session (25 min default)
+pomox 30m                # 30-minute work session
+pomox 45m 15m            # 45-minute work with 15-minute break
+pomox -t "write report"  # work session with custom title (or --title)
+pomox --quiet            # suppress completion chime
 ```
 
 Break sessions:
 
 ```bash
-pomo break              # break session
-pomo break 10m          # 10m break session
+pomox break              # break session
+pomox break 10m          # 10-minute break session
 ```
 
 View statistics:
 
 ```bash
-pomo stats              # View your productivity stats
+pomox stats              # view productivity stats
 ```
+
+In the stats view, press `1` / `2` / `3` to switch the stacked chart between **7 days**, **30 days**, and **1 year**.
 
 ## Installation
-
-### Homebrew (macOS)
-
-```bash
-brew install --cask bahaaio/pomo/pomo
-```
-
-### Winget (Windows)
-
-```powershell
-winget install Bahaaio.pomo
-```
 
 ### Go
 
 ```bash
-go install github.com/Bahaaio/pomo@latest
+go install github.com/AmanDhally/pomox@latest
 ```
 
 ### Build from Source
 
 ```bash
-git clone https://github.com/Bahaaio/pomo
-cd pomo
-go build .
+git clone https://github.com/AmanDhally/pomox
+cd pomox
+go build -o pomox .
 ```
 
 ### Pre-built Binaries
 
-Download pre-built binaries from the [releases page](https://github.com/Bahaaio/pomo/releases/latest).
+Download pre-built binaries from the [releases page](https://github.com/AmanDhally/pomox/releases/latest).
 
 ## Configuration
 
-<details>
-<summary>📁 Config file search order</summary>
+pomox looks for its config file in the following order:
 
-pomo looks for its config file in the following order:
-
-1. **Current directory**: `pomo.yaml` (highest priority)
+1. **Current directory**: `pomox.yaml` (or legacy `pomo.yaml`)
 2. **System config directory**:
-   - **Linux**/**macOS**: `~/.config/pomo/pomo.yaml`
-   - **Windows**: `%APPDATA%\pomo\pomo.yaml`
+   - **Linux / macOS**: `~/.config/pomox/pomox.yaml`
+   - **Windows**: `%APPDATA%\pomox\pomox.yaml`
 3. **Built-in defaults** if no config file is found
 
-</details>
+> **Upgrading from pomo?** pomox automatically migrates your session history from `~/.local/state/pomo/pomo.db` and falls back to `~/.config/pomo/pomo.yaml` on first run. No manual migration needed.
 
-Example `pomo.yaml`:
+Example `pomox.yaml`:
 
 ```yaml
 # action to take after session completion
@@ -139,62 +95,57 @@ Example `pomo.yaml`:
 onSessionEnd: "ask"
 
 asciiArt:
-  # use ASCII art for timer display
   enabled: true
-
   # available fonts: "mono12" | "rebel" | "ansi" | "ansiShadow"
-  # default: mono12
-  font: ansiShadow
-
-  # color of the ASCII art timer
-  # hex color or "none"
+  font: mono12
   color: "#5A56E0"
+
+sound:
+  enabled: true
+  file: ""  # empty = system default (Glass.aiff on macOS, freedesktop on Linux)
 
 work:
   duration: 25m
   title: work session
-
-  # cross-platform notifications
   notification:
     enabled: true
-    urgent: true # persistent notification with alert sound (platform-dependent)
-    title: work finished 🎉
+    urgent: false
+    title: work finished
     message: time to take a break
-    icon: ~/my/icon.png
 
 break:
   duration: 5m
 
-  # will run after the session ends
-  then:
-    - [spd-say, "Back to work!"]
-
 longBreak:
-  # enable long break after a certain number of work sessions
   enabled: true
-
-  # number of work sessions before long break
   after: 4
-
-  # long break duration
   duration: 15m
 ```
 
-Check out [pomo.yaml](pomo.yaml) for a full example with all options.
+See [pomox.yaml](pomox.yaml) for a full example.
 
-### Sound Notifications
+### Sound
 
-You can play sounds when sessions complete by running commands in the `then` section.
+pomox plays a brief system chime when each session ends. To disable:
 
-```yaml
-work:
-  then:
-    - [paplay, ~/sounds/work-done.mp3] # Linux
-    # - [afplay, ~/sounds/work-done.mp3] # macOS
-    # - [powershell, start, work-done.mp3] # Windows
+```bash
+pomox --quiet        # suppress sound for this run
 ```
 
-> Commands run with a 5 second timeout and are automatically cancelled when starting the next session.
+Or disable permanently in `pomox.yaml`:
+
+```yaml
+sound:
+  enabled: false
+```
+
+To use a custom sound file:
+
+```yaml
+sound:
+  enabled: true
+  file: ~/sounds/chime.mp3
+```
 
 ### Key Bindings
 
@@ -208,7 +159,14 @@ work:
 | `s`            | Skip to next session      |
 | `q` / `Ctrl+C` | Quit                      |
 
-> Skip button skips directly to the next session, bypassing any prompts
+#### Stats View
+
+| Key | Action           |
+| --- | ---------------- |
+| `1` | Show last 7 days |
+| `2` | Show last 30 days |
+| `3` | Show last 1 year |
+| `q` / `Ctrl+C` | Quit |
 
 #### Confirmation Dialog
 
@@ -221,8 +179,6 @@ work:
 | `Enter`        | Submit choice                   |
 | `q` / `Ctrl+C` | Quit                            |
 
-> Short sessions extend the current session by 2 minutes, useful when you need a bit more time
-
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+MIT — see [LICENSE](LICENSE).

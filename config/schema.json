@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/Bahaaio/pomo/main/schema/pomo-config.schema.json",
-  "title": "Pomo Configuration",
-  "description": "Configuration schema for pomo - Terminal Pomodoro Timer",
+  "$id": "https://raw.githubusercontent.com/AmanDhally/pomox/main/schema/pomox-config.schema.json",
+  "title": "Pomox Configuration",
+  "description": "Configuration schema for pomox - Terminal Pomodoro Timer",
   "type": "object",
   "properties": {
     "onSessionEnd": {

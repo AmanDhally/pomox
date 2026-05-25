@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Bahaaio/pomo/ui/ascii"
-	"github.com/Bahaaio/pomo/ui/colors"
+	"github.com/AmanDhally/pomox/ui/ascii"
+	"github.com/AmanDhally/pomox/ui/colors"
 	"github.com/charmbracelet/lipgloss"
 )
 

@@ -5,23 +5,27 @@ import (
 	"context"
 	"log"
 	"os/exec"
+	"runtime"
 	"sync"
 	"time"
 
-	"github.com/Bahaaio/pomo/config"
+	"github.com/AmanDhally/pomox/config"
 	"github.com/gen2brain/beeep"
 )
 
 var CommandTimeout = 5 * time.Second
 
-// RunPostActions sends task notification and runs post commands using goroutines
-//
-// returns a wait group to wait for their completion
+// RunPostActions sends task notification, plays sound, and runs post commands using goroutines.
+// Returns a wait group to wait for their completion.
 func RunPostActions(ctx context.Context, task config.Task) *sync.WaitGroup {
 	var wg sync.WaitGroup
 
 	wg.Go(func() {
 		sendNotification(task.Notification)
+	})
+
+	wg.Go(func() {
+		playSound(config.C.Sound)
 	})
 
 	wg.Go(func() {
@@ -58,6 +62,55 @@ func sendNotification(notification config.Notification) {
 
 	if err != nil {
 		log.Println("failed to send notification:", err)
+	}
+}
+
+// playSound plays a chime sound when a session ends.
+// Uses a user-specified file or falls back to a platform system sound.
+func playSound(sound config.Sound) {
+	if !sound.Enabled {
+		log.Println("sound disabled")
+		return
+	}
+
+	var cmd *exec.Cmd
+
+	if sound.File != "" {
+		cmd = platformPlayer(sound.File)
+	} else {
+		cmd = defaultSound()
+	}
+
+	if cmd == nil {
+		log.Println("no sound player available for this platform")
+		return
+	}
+
+	log.Println("playing sound:", cmd.Args)
+	if err := cmd.Run(); err != nil {
+		log.Println("failed to play sound:", err)
+	}
+}
+
+func defaultSound() *exec.Cmd {
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("afplay", "/System/Library/Sounds/Glass.aiff")
+	case "linux":
+		return exec.Command("paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga")
+	default:
+		return nil
+	}
+}
+
+func platformPlayer(file string) *exec.Cmd {
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("afplay", file)
+	case "linux":
+		return exec.Command("paplay", file)
+	default:
+		return nil
 	}
 }
 
