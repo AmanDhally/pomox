@@ -179,6 +179,18 @@ sound:
 | `Enter`        | Submit choice                   |
 | `q` / `Ctrl+C` | Quit                            |
 
+## Credits
+
+pomox is a fork of [pomo](https://github.com/Bahaaio/pomo) by [Bahaaio](https://github.com/Bahaaio), which provided the original timer, Bubble Tea TUI, notification system, and statistics foundation.
+
+Additions in this fork:
+- Stacked bar chart in stats view with time-range selector (7d / 30d / 1 year)
+- Count labels printed inside each bar
+- Built-in session completion chime (`--quiet` flag to suppress)
+- Session history and config auto-migration from the original `pomo` paths
+
+Built with [Bubble Tea](https://github.com/charmbracelet/bubbletea) by Charm.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
